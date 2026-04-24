@@ -40,6 +40,7 @@ $contents = $page['contents'] ?? '<h2>WYSIWYG CMS Sample</h2><p>ここを編集�
         body {
             max-width: 960px;
             margin: 32px auto;
+            padding: 0 16px;
             font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
             line-height: 1.7;
         }
@@ -55,8 +56,9 @@ $contents = $page['contents'] ?? '<h2>WYSIWYG CMS Sample</h2><p>ここを編集�
             background: #fafafa;
         }
 
-        .toolbar button {
-            padding: 6px 10px;
+        .toolbar button,
+        button[type="submit"] {
+            padding: 6px 12px;
             cursor: pointer;
         }
 
@@ -97,12 +99,12 @@ $contents = $page['contents'] ?? '<h2>WYSIWYG CMS Sample</h2><p>ここを編集�
         </label>
 
         <div class="toolbar">
-            <button type="button" onclick="execCommand('bold')">太字</button>
-            <button type="button" onclick="execCommand('italic')">斜体</button>
-            <button type="button" onclick="execCommand('underline')">下線</button>
-            <button type="button" onclick="execCommand('formatBlock', 'h2')">見出し</button>
-            <button type="button" onclick="createLink()">リンク</button>
-            <button type="button" onclick="execCommand('insertUnorderedList')">箇条書き</button>
+            <button type="button" data-command="bold">太字</button>
+            <button type="button" data-command="italic">斜体</button>
+            <button type="button" data-command="underline">下線</button>
+            <button type="button" data-command="formatBlock" data-value="h2">見出し</button>
+            <button type="button" id="linkButton">リンク</button>
+            <button type="button" data-command="insertUnorderedList">箇条書き</button>
         </div>
 
         <div id="editor" class="editor" contenteditable="true"><?= $contents ?></div>
@@ -114,20 +116,35 @@ $contents = $page['contents'] ?? '<h2>WYSIWYG CMS Sample</h2><p>ここを編集�
     </form>
 
     <script>
-        function execCommand(command, value = null) {
-            document.execCommand(command, false, value);
+        const editor = document.getElementById('editor');
+
+        function focusEditor() {
+            editor.focus();
         }
 
-        function createLink() {
-            const url = prompt('リンクURLを入力してください');
+        document.querySelectorAll('[data-command]').forEach(function (button) {
+            button.addEventListener('click', function () {
+                focusEditor();
+
+                const command = button.dataset.command;
+                const value = button.dataset.value || null;
+
+                document.execCommand(command, false, value);
+            });
+        });
+
+        document.getElementById('linkButton').addEventListener('click', function () {
+            focusEditor();
+
+            const url = prompt('リンク先URLを入力してください', 'https://');
+
             if (url) {
                 document.execCommand('createLink', false, url);
             }
-        }
+        });
 
         function beforeSubmit() {
-            document.getElementById('contents').value =
-                document.getElementById('editor').innerHTML;
+            document.getElementById('contents').value = editor.innerHTML;
         }
     </script>
 </body>
